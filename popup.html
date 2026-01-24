@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <base target="_top">
+    <link rel="stylesheet" href="https://ssl.gstatic.com/docs/script/css/add-ons1.css">
+    <style>
+        body {
+            padding: 20px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 60px;
+            resize: none;
+        }
+
+        .secondary {
+            color: #666;
+            font-size: 0.85em;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="form-group">
+        <label for="emails"><b>Email Recipients</b></label><br>
+        <p class="secondary">Enter emails separated by commas</p>
+        <textarea id="emails" placeholder="jane@example.com, bob@example.com"></textarea>
+    </div>
+
+    <div class="form-group">
+        <label for="interval"><b>Select type of time based trigger</b></label>
+        <select id="interval" style="width: 100%;">
+            <option value="minutes">Minutes timer</option>
+            <option value="hour">Hours timer</option>
+            <option value="week">Week timer</option>
+        </select>
+    </div>
+
+    <div id="container-minutes" class="form-group toggle-group hidden">
+        <label for="interval-minutes"><b>Minute Interval</b></label>
+        <select id="interval-minutes" style="width: 100%;">
+            <option value="1">Every Minute</option>
+            <option value="5">Every 5 Minutes</option>
+            <option value="10">Every 10 Minutes</option>
+            <option value="15">Every 15 Minutes</option>
+            <option value="30">Every 30 Minutes</option>
+        </select>
+    </div>
+
+    <div id="container-hour" class="form-group toggle-group hidden">
+        <label for="interval-hour"><b>Hour Interval</b></label>
+        <select id="interval-hour" style="width: 100%;">
+            <option value="1">Every Hour</option>
+            <option value="2">Every 2 Hours</option>
+            <option value="4">Every 4 Hours</option>
+            <option value="6">Every 6 Hours</option>
+            <option value="8">Every 8 Hours</option>
+            <option value="12">Every 12 Hours</option>
+        </select>
+    </div>
+
+    <div id="container-week" class="form-group toggle-group hidden">
+        <label for="interval-week"><b>Day of Week</b></label>
+        <select id="interval-week" style="width: 100%;">
+            <option value="Sunday">Every Sunday</option>
+            <option value="Monday">Every Monday</option>
+            <option value="Tuesday">Every Tuesday</option>
+            <option value="Wednesday">Every Wednesday</option>
+            <option value="Thursday">Every Thursday</option>
+            <option value="Friday">Every Friday</option>
+            <option value="Saturday">Every Saturday</option>
+        </select>
+    </div>
+
+    <div id="container-time" class="form-group toggle-group hidden">
+        <label for="interval-time-of-day"><b>Time of Day</b></label>
+        <select id="interval-time-of-day" style="width: 100%;">
+            <option value="0">Midnight to 1:00 AM</option>
+            <option value="1">1:00 AM to 2:00 AM</option>
+            <option value="2">2:00 AM to 3:00 AM</option>
+            <option value="3">3:00 AM to 4:00 AM</option>
+            <option value="4">4:00 AM to 5:00 AM</option>
+            <option value="5">5:00 AM to 6:00 AM</option>
+            <option value="6">6:00 AM to 7:00 AM</option>
+            <option value="7">7:00 AM to 8:00 AM</option>
+            <option value="8">8:00 AM to 9:00 AM</option>
+            <option value="9">9:00 AM to 10:00 AM</option>
+            <option value="10">10:00 AM to 11:00 AM</option>
+            <option value="11">11:00 AM to 12:00 PM (Noon)</option>
+            <option value="12">12:00 PM to 1:00 PM</option>
+            <option value="13">1:00 PM to 2:00 PM</option>
+            <option value="14">2:00 PM to 3:00 PM</option>
+            <option value="15">3:00 PM to 4:00 PM</option>
+            <option value="16">4:00 PM to 5:00 PM</option>
+            <option value="17">5:00 PM to 6:00 PM</option>
+            <option value="18">6:00 PM to 7:00 PM</option>
+            <option value="19">7:00 PM to 8:00 PM</option>
+            <option value="20">8:00 PM to 9:00 PM</option>
+            <option value="21">9:00 PM to 10:00 PM</option>
+            <option value="22">10:00 PM to 11:00 PM</option>
+            <option value="23">11:00 PM to Midnight</option>
+        </select>
+    </div>
+
+
+    <div class="block">
+        <button class="action" onclick="handleSave()">Save Configuration</button>
+        <button onclick="google.script.host.close()">Cancel</button>
+    </div>
+
+    <script>
+        const intervalSelect = document.getElementById('interval')
+        const minutesSelect = document.getElementById('interval-minutes')
+        const hourSelect = document.getElementById('interval-hour')
+        const weekSelect = document.getElementById('interval-week')
+        const timeOfDaySelect = document.getElementById('interval-time-of-day')
+
+        let config = {
+            interval: 'minutes',
+            minutes: 1,
+            hour: null,
+            week: null,
+            timeOfDay: null
+        }
+
+
+
+
+
+        function handleSave() {
+            const emails = document.getElementById('emails').value;
+            const interval = intervalFromConfig()
+
+            if (!emails) {
+                alert('Please enter at least one email.');
+                return;
+            }
+
+            if (interval == null) {
+                return;
+            }
+            const cleanEmails = emails.split(',').map(e => e.trim());
+
+
+            google.script.run
+                .withSuccessHandler(() => {
+                    alert('Preferences saved successfully.');
+                    google.script.host.close();
+                })
+                .saveTriggerConfig(JSON.stringify(cleanEmails), JSON.stringify(interval));
+        }
+
+
+        function intervalFromConfig() {
+            switch (config.interval) {
+                case 'minutes':
+                    if (config.minutes == null) {
+                        alert('Please select the minute interval')
+                        return null;
+                    }
+                    return { interval: 'minute', value: config.minutes }
+                case 'hour':
+                    if (config.hour == null) {
+                        alert('Please select the hour interval')
+                        return null;
+                    }
+                    return { interval: 'hour', value: config.hour }
+                case 'week':
+                    if (config.week == null) {
+                        alert('Please select the day interval')
+                        return null;
+                    }
+                    if (config.timeOfDay == null) {
+                        alert('Please select the time of day')
+                        return null;
+                    }
+                    return { interval: 'week', value: config.week, timeOfDay: config.timeOfDay }
+                default:
+                    alert('No Interval Defined')
+                    return null;
+            }
+        }
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            intervalSelect.addEventListener('change', function (e) {
+                updateVisibility()
+                config.interval = intervalSelect.value;
+            })
+
+            minutesSelect.addEventListener('change', function (e) {
+                config.minutes = minutesSelect.value;
+            })
+
+            hourSelect.addEventListener('change', function (e) {
+                config.hour = hourSelect.value;
+            })
+
+            weekSelect.addEventListener('change', function (e) {
+                config.week = weekSelect.value;
+            })
+
+            timeOfDaySelect.addEventListener('change', function (e) {
+                config.timeOfDay = timeOfDaySelect.value;
+            })
+
+            updateVisibility();
+        });
+
+
+        function updateVisibility() {
+            const val = intervalSelect.value;
+
+            // Hide all toggle groups
+            document.querySelectorAll('.toggle-group').forEach(el => el.classList.add('hidden'));
+
+            // Show relevant groups
+            if (val === 'minutes') {
+                document.getElementById('container-minutes').classList.remove('hidden');
+            } else if (val === 'hour') {
+                document.getElementById('container-hour').classList.remove('hidden');
+            } else if (val === 'week') {
+                document.getElementById('container-week').classList.remove('hidden');
+                document.getElementById('container-time').classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+
+</html>
